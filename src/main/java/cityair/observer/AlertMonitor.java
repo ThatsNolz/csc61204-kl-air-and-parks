@@ -32,10 +32,9 @@ public final class AlertMonitor {
     /** Alert as displayed by the notification view. */
     public record Alert(District district, int aqi, int threshold, Instant validAt) {}
 
-    /** Creates a monitor with a positive U.S. AQI alert threshold. */
+    /** Creates a monitor with a validated U.S. AQI alert threshold (1–500). */
     public AlertMonitor(int threshold) {
-        if (threshold <= 0) throw new IllegalArgumentException("Threshold must be positive.");
-        this.threshold = threshold;
+        this.threshold = validatedThreshold(threshold);
     }
 
     /**
@@ -43,10 +42,14 @@ public final class AlertMonitor {
      * is not alerted again until it falls below the threshold and crosses it on a fresh model hour.
      */
     public synchronized void setThreshold(int value) {
+        threshold = validatedThreshold(value);
+    }
+
+    private static int validatedThreshold(int value) {
         if (value < MINIMUM_THRESHOLD || value > MAXIMUM_THRESHOLD) {
             throw new IllegalArgumentException("Threshold must be between " + MINIMUM_THRESHOLD + " and " + MAXIMUM_THRESHOLD + ".");
         }
-        threshold = value;
+        return value;
     }
 
     /** Registers an observer once for a district. */

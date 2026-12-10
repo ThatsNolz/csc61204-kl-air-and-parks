@@ -14,6 +14,7 @@ public final class Formats {
     public static final String MISSING = Formatting.ABSENT;
     /** Shown in a cell that has nothing to display. */
     public static final String DASH = Formatting.DASH;
+    private static final long SECONDS_PER_MINUTE = 60, MINUTES_PER_HOUR = 60, HOURS_PER_DAY = 24;
     private static final DateTimeFormatter FULL = DateTimeFormatter.ofPattern("dd MMM uuuu HH:mm z", Locale.ENGLISH)
             .withZone(OpenMeteoClient.ZONE);
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("dd MMM HH:mm", Locale.ENGLISH)
@@ -46,11 +47,11 @@ public final class Formats {
     public static String since(Instant moment, Instant now) {
         if (moment == null) return "never";
         long seconds = Math.max(0, Duration.between(moment, now).toSeconds());
-        if (seconds < 60) return "just now";
-        long minutes = seconds / 60;
-        if (minutes < 60) return minutes + " min ago";
-        long hours = minutes / 60;
-        return hours < 24 ? hours + (hours == 1 ? " hour ago" : " hours ago") : shortTime(moment);
+        if (seconds < SECONDS_PER_MINUTE) return "just now";
+        long minutes = seconds / SECONDS_PER_MINUTE;
+        if (minutes < MINUTES_PER_HOUR) return minutes + " min ago";
+        long hours = minutes / MINUTES_PER_HOUR;
+        return hours < HOURS_PER_DAY ? hours + (hours == 1 ? " hour ago" : " hours ago") : shortTime(moment);
     }
 
     /** Long provenance label shown next to the headline index. */

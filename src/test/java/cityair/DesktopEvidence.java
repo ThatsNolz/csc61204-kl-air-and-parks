@@ -183,6 +183,10 @@ public final class DesktopEvidence {
             var content = new JPanel(new BorderLayout());
             if (!endpoint.equals(OpenMeteoClient.ENDPOINT)) {
                 var fixture = new JLabel("TEST ONLY: requests go to a controlled local HTTP server.", SwingConstants.CENTER);
+                fixture.setOpaque(true);
+                fixture.setBackground(new java.awt.Color(0x2B2314));
+                fixture.setForeground(new java.awt.Color(0xF5C76B));
+                fixture.setFont(fixture.getFont().deriveFont(java.awt.Font.BOLD));
                 fixture.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
                 content.add(fixture, BorderLayout.NORTH);
             }
