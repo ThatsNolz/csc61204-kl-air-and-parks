@@ -51,6 +51,9 @@ public final class InsightEngine {
     }
 
     private static final int MAXIMUM_INSIGHTS = 4;
+    private static final int CLOSE_THRESHOLD_MARGIN = 20;
+    private static final int MINIMUM_TREND_SAMPLES = 2;
+    private static final long STALE_HOURS = 2;
     private static final double GUIDELINE_ATTENTION = 100;
 
     private InsightEngine() {}
@@ -86,11 +89,13 @@ public final class InsightEngine {
     private static Insight threshold(Reading reading, int threshold) {
         int difference = reading.aqi() - threshold;
         if (difference >= 0) {
-            return new Insight(Level.CRITICAL, "Above your alert threshold",
-                    "U.S. AQI " + reading.aqi() + " is " + difference + " points at or above your threshold of "
-                            + threshold + " for this model hour.");
+            String detail = difference == 0
+                    ? "U.S. AQI " + reading.aqi() + " has reached your threshold of " + threshold + " for this model hour."
+                    : "U.S. AQI " + reading.aqi() + " is " + difference + " points above your threshold of "
+                            + threshold + " for this model hour.";
+            return new Insight(Level.CRITICAL, "Above your alert threshold", detail);
         }
-        if (difference > -20) {
+        if (difference > -CLOSE_THRESHOLD_MARGIN) {
             return new Insight(Level.CAUTION, "Close to your alert threshold",
                     "U.S. AQI " + reading.aqi() + " is " + -difference + " points below your threshold of "
                             + threshold + ".");
@@ -101,7 +106,7 @@ public final class InsightEngine {
     }
 
     private static Insight trend(TrendSummary summary) {
-        if (summary.samples() < 2) return null;
+        if (summary.samples() < MINIMUM_TREND_SAMPLES) return null;
         String window = describeSpan(summary.span());
         return switch (summary.direction()) {
             case RISING -> new Insight(Level.CAUTION, "Rising in this session",
@@ -162,7 +167,7 @@ public final class InsightEngine {
 
     private static Insight freshness(Reading reading, Instant now) {
         long hours = Duration.between(reading.validAt(), now).toHours();
-        if (hours < 2) return null;
+        if (hours < STALE_HOURS) return null;
         return new Insight(Level.CAUTION, "Model hour is not recent",
                 "The hour shown is " + hours + " hours old. Refresh to request the provider's latest estimate.");
     }

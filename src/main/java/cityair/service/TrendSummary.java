@@ -29,6 +29,7 @@ public record TrendSummary(int samples, int lowest, int highest, double average,
     /** A window with no readings in it. */
     public static final TrendSummary EMPTY = new TrendSummary(0, 0, 0, 0, 0, Duration.ZERO, null);
     private static final double ROUNDING = 10d;
+    private static final int MINIMUM_DIRECTION_SAMPLES = 2;
 
     /** Direction of travel across the window. */
     public enum Direction {
@@ -60,7 +61,7 @@ public record TrendSummary(int samples, int lowest, int highest, double average,
 
     /** Returns the direction of travel, which is unknown until two model hours exist. */
     public Direction direction() {
-        if (samples < 2) return Direction.UNKNOWN;
+        if (samples < MINIMUM_DIRECTION_SAMPLES) return Direction.UNKNOWN;
         if (change > 0) return Direction.RISING;
         return change < 0 ? Direction.FALLING : Direction.STEADY;
     }

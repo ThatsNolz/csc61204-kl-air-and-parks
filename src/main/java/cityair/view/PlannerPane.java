@@ -43,12 +43,12 @@ import javax.swing.JTextArea;
  * policies is visible instead of hidden behind the selector.</p>
  */
 final class PlannerPane extends JPanel implements Themed {
-    private static final int VERDICT_HEIGHT = 260, COMPARISON_HEIGHT = 210, PRECAUTION_WIDTH = 330;
+    private static final int VERDICT_HEIGHT = 260, COMPARISON_HEIGHT = 210, PRECAUTION_WIDTH = 330, CONTROLS_HEIGHT = 150;
     private final JTextArea advice;
     private final SegmentedControl<ActivityIntensity> intensity =
             new SegmentedControl<>(List.of(ActivityIntensity.values()), ActivityIntensity::toString);
     private final SegmentedControl<ActivityWindow> window =
-            new SegmentedControl<>(List.of(ActivityWindow.values()), ActivityWindow::toString);
+            new SegmentedControl<>(List.of(ActivityWindow.values()), PlannerPane::windowLabel);
     private final AuroraLabel verdictLabel = Text.named(new AuroraLabel("No verified reading",
             Type.strong(Type.TITLE), Tone.INK), "planVerdict");
     private final Badge verdictBadge = new Badge("Not assessed", Tone.INK_MUTED);
@@ -158,8 +158,16 @@ final class PlannerPane extends JPanel implements Themed {
         row.add(field("Effort", intensity, "Harder effort draws more air in the same time."));
         row.add(field("Time outdoors", window, "Longer sessions increase total exposure."));
         var card = Card.titled("Plan an activity", row);
-        card.setPreferredSize(new Dimension(0, 150));
+        card.setPreferredSize(new Dimension(0, CONTROLS_HEIGHT));
         return card;
+    }
+
+    private static String windowLabel(ActivityWindow value) {
+        return switch (value) {
+            case SHORT -> "≤ 30 min";
+            case MEDIUM -> "~1 hour";
+            case LONG -> "2+ hours";
+        };
     }
 
     private static JComponent field(String caption, JComponent control, String note) {

@@ -34,7 +34,7 @@ public final class ActivityPlanner {
             "Rule-based guidance from the published category, your chosen activity and audience. "
                     + "No prediction or machine learning is involved, and this is not medical advice.";
     private static final int SUITABLE_LIMIT = 2, ACCEPTABLE_LIMIT = 5, MODIFY_LIMIT = 8;
-    private static final int SENSITIVE_AUDIENCE_WEIGHT = 1;
+    private static final int CATEGORY_STEP = 2;
 
     /** How well the plan fits the conditions. */
     public enum Verdict {
@@ -92,11 +92,7 @@ public final class ActivityPlanner {
     /** Returns the exposure score for a plan, exposed so the interface can explain the verdict. */
     public static int score(AirCategory category, ActivityIntensity intensity, ActivityWindow window,
                             AdviceProfile audience) {
-        return category.ordinal() * 2 + intensity.weight() + window.weight() + audienceWeight(audience);
-    }
-
-    private static int audienceWeight(AdviceProfile audience) {
-        return audience == AdviceProfile.GENERAL ? 0 : SENSITIVE_AUDIENCE_WEIGHT;
+        return category.ordinal() * CATEGORY_STEP + intensity.weight() + window.weight() + audience.sensitivityWeight();
     }
 
     private static Verdict verdict(AirCategory category, int score) {
@@ -108,9 +104,9 @@ public final class ActivityPlanner {
 
     private static String reason(AirCategory category, ActivityIntensity intensity, ActivityWindow window,
                                  AdviceProfile audience, int score) {
-        return "Category " + category + " contributes " + category.ordinal() * 2 + ", " + intensity
+        return "Category " + category + " contributes " + category.ordinal() * CATEGORY_STEP + ", " + intensity
                 + " effort " + intensity.weight() + ", " + window.toString().toLowerCase(java.util.Locale.ENGLISH)
-                + " " + window.weight() + ", " + audience + " " + audienceWeight(audience)
+                + " " + window.weight() + ", " + audience + " " + audience.sensitivityWeight()
                 + ". Total exposure score " + score + ".";
     }
 

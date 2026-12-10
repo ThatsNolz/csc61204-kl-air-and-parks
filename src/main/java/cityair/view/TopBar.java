@@ -35,6 +35,7 @@ import javax.swing.border.EmptyBorder;
  * preference can never be clicked by someone reaching for a refresh.</p>
  */
 final class TopBar extends JPanel implements Themed {
+    private static final int DISTRICT_WIDTH = 200, DARK_BAR_ALPHA = 170, LIGHT_BAR_ALPHA = 220;
     private final Dropdown<District> district = Text.named(new Dropdown<>(District.values()), "district");
     private final AuroraButton refresh = Text.named(new AuroraButton("Refresh district",
             AuroraButton.Kind.PRIMARY, Glyph.REFRESH), "refresh");
@@ -45,7 +46,7 @@ final class TopBar extends JPanel implements Themed {
     private final IconButton railToggle = Text.named(new IconButton(Glyph.CHEVRON_LEFT, "Collapse the navigation",
             Tone.INK_MUTED), "railToggle");
     private final Badge state = Text.named(new Badge("Not loaded", Tone.INK_MUTED), "dataState");
-    private final AuroraLabel updated = Text.named(Text.micro("No successful update yet"), "lastUpdated");
+    private final AuroraLabel updated = Text.named(Text.micro("No live update yet"), "lastUpdated");
 
     TopBar() {
         super(new BorderLayout());
@@ -88,7 +89,7 @@ final class TopBar extends JPanel implements Themed {
     void showState(String label, Tone tone, Instant lastSuccess, Instant now) {
         state.set(label, () -> Skin.color(tone));
         updated.setText(lastSuccess == null
-                ? "No successful update yet"
+                ? "No live update yet"
                 : "Updated " + Formats.since(lastSuccess, now));
     }
 
@@ -107,7 +108,7 @@ final class TopBar extends JPanel implements Themed {
     }
 
     private JComponent centre() {
-        district.setPreferredSize(new Dimension(250, Metrics.CONTROL_HEIGHT));
+        district.setPreferredSize(new Dimension(DISTRICT_WIDTH, Metrics.CONTROL_HEIGHT));
         var picker = Panels.row(Metrics.SPACE_3);
         picker.add(Text.caption("Pilot area"), BorderLayout.WEST);
         picker.add(Panels.leading(district), BorderLayout.CENTER);
@@ -139,7 +140,7 @@ final class TopBar extends JPanel implements Themed {
     @Override protected void paintComponent(Graphics graphics) {
         var g = Paints.quality((Graphics2D) graphics.create());
         try {
-            g.setColor(Paints.alpha(Skin.color(Tone.SURFACE), Skin.theme().isDark() ? 170 : 220));
+            g.setColor(Paints.alpha(Skin.color(Tone.SURFACE), Skin.theme().isDark() ? DARK_BAR_ALPHA : LIGHT_BAR_ALPHA));
             g.fillRect(0, 0, getWidth(), getHeight());
             g.setColor(Skin.color(Tone.STROKE));
             g.fillRect(0, getHeight() - 1, getWidth(), 1);
